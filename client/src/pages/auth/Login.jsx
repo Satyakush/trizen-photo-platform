@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { login as loginUser } from "../../services/auth.service";
 import { useAuth } from "../../context/AuthContext";
 import "./login.css";
@@ -132,7 +132,7 @@ const Login = () => {
         </form>
 
         <p className="trizen-login__footer">
-          New to Trizen? <Link to="/register">Create an admin account</Link>
+          Access is provided by your Trizen administrator.
         </p>
       </section>
     </main>
