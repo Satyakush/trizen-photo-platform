@@ -11,22 +11,32 @@ import TeamEventDetail from "../pages/team/TeamEventDetail";
 import GalleryAccess from "../pages/public/GalleryAccess";
 import PublicGallery from "../pages/public/PublicGallery";
 
+const SessionLoading = () => (
+  <main className="auth-loading" role="status" aria-live="polite">Verifying session...</main>
+);
+
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return <SessionLoading />;
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 };
 
 const RoleRoute = ({ children, allowedRoles }) => {
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  if (!allowedRoles.includes(user.role)) return <Navigate to="/" replace />;
+  const { user, isAuthenticated, loading } = useAuth();
+  if (loading) return <SessionLoading />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to={user.role === "admin" ? "/admin" : "/team"} replace />;
+  }
   return children;
 };
 
 const HomeRedirect = () => {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  return user.role === "admin" ? <Navigate to="/admin" replace /> : <Navigate to="/team" replace />;
+  return user.role === "admin"
+    ? <Navigate to="/admin" replace />
+    : <Navigate to="/team" replace />;
 };
 
 const AppRoutes = () => (
