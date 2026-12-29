@@ -1,48 +1,32 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000/api",
-
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  headers: { "Content-Type": "application/json" },
 });
+
+const getAuthToken = () =>
+  localStorage.getItem("token") || sessionStorage.getItem("token");
+
+const clearAuthStorage = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("user");
+};
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = getAuthToken();
+    const hasCustomAuthorization = Boolean(config.headers?.Authorization);
 
-    /*
-     * Track whether this request is using the normal
-     * Admin/Team authentication token.
-     *
-     * Gallery requests can provide their own Authorization
-     * header, so we must not overwrite it.
-     */
-    if (token && !config.headers.Authorization) {
+    // Do not replace gallery-specific bearer tokens.
+    if (token && !hasCustomAuthorization) {
       config.headers.Authorization = `Bearer ${token}`;
-
       config._usesNormalAuth = true;
-    } else if (config.headers.Authorization) {
-      /*
-       * This request already supplied its own Authorization
-       * header, for example a customer gallery token.
-       */
-      config._usesNormalAuth = false;
     } else {
       config._usesNormalAuth = false;
     }
-
-    console.log(
-      "API REQUEST:",
-      config.method?.toUpperCase(),
-      config.url,
-      config._usesNormalAuth,
-      Boolean(config.headers.Authorization)
-    );
-
 
     return config;
   },
@@ -51,32 +35,11 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => response,
-
   (error) => {
-    const status = error.response?.status;
-    const config = error.config;
-
-    /*
-     * Only clear the normal login session when:
-     *
-     * 1. The request actually used the normal Admin/Team JWT
-     * 2. The backend rejected that JWT with 401
-     *
-     * A request without authentication should NOT automatically
-     * destroy an existing login session.
-     */
-    if (
-      status === 401 &&
-      config?._usesNormalAuth === true
-    ) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
+    if (error.response?.status === 401 && error.config?._usesNormalAuth) {
+      clearAuthStorage();
+      window.dispatchEvent(new Event("trizen:auth-expired"));
     }
-
-    /*
-     * Gallery requests have their own Authorization token.
-     * Their 401 must never log out the Admin/Team user.
-     */
 
     return Promise.reject(error);
   }
