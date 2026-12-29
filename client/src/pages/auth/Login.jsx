@@ -10,15 +10,32 @@ const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);\n\n  const EyeIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" strokeWidth="1.8"/></svg>;\n  const EyeOffIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17.8 17.8 0 0 1-3.1 3.7M6.2 6.8C3.8 8.3 2.5 12 2.5 12s3.4 6 9.5 6c1.3 0 2.5-.3 3.5-.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>;
+  const [showPassword, setShowPassword] = useState(false);
+
+  const EyeIcon = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+
+  const EyeOffIcon = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.1 0 9.5 6 9.5 6a17.8 17.8 0 0 1-3.1 3.7M6.2 6.8C3.8 8.3 2.5 12 2.5 12s3.4 6 9.5 6c1.3 0 2.5-.3 3.5-.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+
   const [error, setError] = useState("");
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+
     try {
       const response = await loginUser(form);
       login(response.data, remember);
@@ -33,12 +50,17 @@ const Login = () => {
   return (
     <main className="trizen-login">
       <section className="trizen-login__intro">
-        <div className="trizen-login__eyebrow"><span className="trizen-login__mark">T</span> Trizen Photos</div>
+        <div className="trizen-login__eyebrow">
+          <span className="trizen-login__mark">T</span> Trizen Photos
+        </div>
         <h1>Build the workflow behind every frame.</h1>
         <p>A focused command center for events, photographers, galleries, and the complete photo workflow.</p>
         <div className="trizen-login__features">
-          {["Create events","Assign your team","Publish galleries"].map((item,i) => (
-            <div className="trizen-login__feature" key={item}><span>0{i+1}</span><strong>{item}</strong></div>
+          {["Create events", "Assign your team", "Publish galleries"].map((item, i) => (
+            <div className="trizen-login__feature" key={item}>
+              <span>0{i + 1}</span>
+              <strong>{item}</strong>
+            </div>
           ))}
         </div>
       </section>
@@ -46,7 +68,10 @@ const Login = () => {
       <section className="trizen-login__card">
         <div className="trizen-login__brand">
           <div className="trizen-login__brand-mark">T</div>
-          <div><strong>Trizen Photos</strong><span>Professional photo workspace</span></div>
+          <div>
+            <strong>Trizen Photos</strong>
+            <span>Professional photo workspace</span>
+          </div>
         </div>
 
         <div className="trizen-login__heading">
@@ -60,17 +85,44 @@ const Login = () => {
         <form onSubmit={handleSubmit} className="trizen-login__form">
           <label className="trizen-login__field">
             <span>Email address</span>
-            <input type="email" name="email" value={form.email} onChange={handleChange} required autoComplete="email" placeholder="you@example.com" />
+            <input
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+            />
           </label>
 
           <label className="trizen-login__field">
             <span>Password</span>
-            <input type={showPassword ? "text" : "password"} name="password" value={form.password} onChange={handleChange} required autoComplete="current-password" placeholder="Enter your password" />
-            <button type="button" className="trizen-login__password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOffIcon /> : <EyeIcon />}</button>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              required
+              autoComplete="current-password"
+              placeholder="Enter your password"
+            />
+            <button
+              type="button"
+              className="trizen-login__password-toggle"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+            </button>
           </label>
 
           <label className="trizen-login__remember">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
             <span>Remember me</span>
           </label>
 
@@ -79,7 +131,9 @@ const Login = () => {
           </button>
         </form>
 
-        <p className="trizen-login__footer">New to Trizen? <Link to="/register">Create an admin account</Link></p>
+        <p className="trizen-login__footer">
+          New to Trizen? <Link to="/register">Create an admin account</Link>
+        </p>
       </section>
     </main>
   );
