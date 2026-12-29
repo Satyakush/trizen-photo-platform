@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import Events from "../pages/admin/Events";
 import EventDetail from "../pages/admin/EventDetail";
@@ -42,7 +41,7 @@ const HomeRedirect = () => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/login" element={<Login />} />
-    <Route path="/register" element={<Register />} />
+    <Route path="/register" element={<Navigate to="/login" replace />} />
     <Route path="/" element={<ProtectedRoute><HomeRedirect /></ProtectedRoute>} />
     <Route path="/admin" element={<RoleRoute allowedRoles={["admin"]}><AdminDashboard /></RoleRoute>} />
     <Route path="/admin/events" element={<RoleRoute allowedRoles={["admin"]}><Events /></RoleRoute>} />
