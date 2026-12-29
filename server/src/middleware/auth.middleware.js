@@ -1,34 +1,63 @@
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const User = require("../models/User");
 
-const authenticate = (req, res, next) => {
+const authenticate = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  const parts = authHeader?.split(" ");
+
+  if (parts?.length !== 2 || parts[0] !== "Bearer" || !parts[1]) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required",
+    });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({
+      success: false,
+      message: "Authentication service is not configured",
+    });
+  }
+
   try {
-    const authHeader = req.headers.authorization;
+    const decoded = jwt.verify(parts[1], process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!decoded.userId || !mongoose.isValidObjectId(decoded.userId)) {
       return res.status(401).json({
         success: false,
-        message: "Authentication required",
+        message: "Invalid authentication token",
       });
     }
 
-    const token = authHeader.split(" ")[1];
+    // The database is authoritative for account existence and role.
+    const user = await User.findById(decoded.userId).select("_id name email role");
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Account no longer exists",
+      });
+    }
 
     req.user = {
-      id: decoded.userId,
-      role: decoded.role,
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role,
     };
 
-    next();
+    return next();
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: "Invalid or expired token",
-    });
+    if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    }
+    return next(error);
   }
 };
 
